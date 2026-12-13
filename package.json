@@ -1,0 +1,31 @@
+{
+  "name": "tesla-wrap-forge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "git submodule update --init && node scripts/fetch-meshes.mjs",
+    "render": "node scripts/render-layout.mjs",
+    "check": "node scripts/check-output.mjs",
+    "register": "node scripts/register.mjs",
+    "bake": "node scripts/bake.mjs",
+    "export": "node scripts/export.mjs",
+    "preview": "node scripts/preview.mjs",
+    "viewer": "node scripts/build-viewer.mjs",
+    "trace": "node tools/debug/trace-texel.mjs",
+    "inbox": "node tools/inbox.mjs",
+    "test-pattern": "node tools/test-pattern.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "draco3dgltf": "^1.5.9",
+    "gl-matrix": "^3.4.4",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  },
+  "description": "Anime / character Tesla Paint Shop wraps whose panel seams line up: an image model paints orthographic views of the real car, the scripts bake them into the wrap UV.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

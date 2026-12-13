@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrap 3D viewer</title>
+<style>
+/* VOICE: a quiet showroom; the car is the only bright thing.
+   IDEA: a car configurator turntable.
+   PICTURE: the wrapped car, full bleed, on a soft floor shadow.
+   COLOUR and TYPE: near-black stage, hot-pink accent from the wrap, white text; Inter.
+   LAYOUT: canvas fills the viewport; a slim control bar along the bottom that wraps on phones. */
+:root{color-scheme:dark;--bg:#0e0e12;--ink:#f1f1f4;--mute:#9b9ba6;--chip:#1d1d24;--line:#2c2c35;--pink:#ff4f9a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 35%,#24242c 0%,#0e0e12 70%);color:var(--ink);font:15px/1.5 "Inter",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:14px 18px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:20px;font-weight:600}
+#status{color:var(--mute);font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;background:linear-gradient(transparent,rgba(10,10,14,.85) 40%)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp span{color:var(--mute);font-size:13px;margin-inline-end:2px}
+button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#111;font-weight:600}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#err{position:fixed;inset:auto 16px 50% 16px;text-align:center;color:#ffb3c9;display:none}
+#wrapSel{font:inherit;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 12px;max-width:60vw}
+#wrapSel option{color:#111;background:#fff}
+#file{font:inherit;font-size:13px;color:var(--mute);max-width:200px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<header><h1>Wrap 3D viewer</h1><div id="status">Loading the car…</div></header>
+<div id="err"></div>
+<nav class="bar" aria-label="Controls">
+  <label class="grp" for="wrapSel"><span>Wrap</span><select id="wrapSel"></select></label>
+  <label class="grp"><span>Open</span><input id="file" type="file" accept="image/png"></label>
+  <div class="grp" id="views"><span>View</span>
+    <button data-v="fl">Front L</button><button data-v="fr">Front R</button><button data-v="rl">Rear L</button><button data-v="rr">Rear R</button>
+    <button data-v="hood">Hood</button><button data-v="rear">Rear</button><button data-v="l">Left</button><button data-v="r">Right</button>
+  </div>
+  <div class="grp"><span>Turntable</span><button id="spin" aria-pressed="false">Spin</button></div>
+</nav>
+<!--DATA-->
+<script type="module">
+{
+const THREE = await import('three');
+const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+const status = document.getElementById('status');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0.6, 0); controls.minDistance = 3; controls.maxDistance = 14;
+controls.maxPolarAngle = Math.PI * 0.49;
+const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(-3, 6, -4); scene.add(key, new THREE.HemisphereLight(0xffffff, 0x222233, 0.6));
+// soft floor shadow
+const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128); grd.addColorStop(0, 'rgba(0,0,0,.75)'); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = 0.002; scene.add(floor);
+
+const mats = {
+  paint: new THREE.MeshPhysicalMaterial({ color: 0x1b1b20, roughness: 0.5, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.35 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.15, metalness: 0.0, envMapIntensity: 0.25 }),
+  light: new THREE.MeshStandardMaterial({ color: 0x2a1416, roughness: 0.2, metalness: 0.3 }),
+  trim: new THREE.MeshStandardMaterial({ color: 0x15151a, roughness: 0.6 }),
+  tyre: new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.95, envMapIntensity: 0.15 }),
+  rim: new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.35, metalness: 0.8 }),
+};
+for (const m of Object.values(mats)) m.side = THREE.DoubleSide;
+
+const loader = new GLTFLoader(), tl = new THREE.TextureLoader(), texCache = {};
+const gltf = await (async () => {
+  const car = window.CAR; if (!car) throw new Error('no car data in this page (build it with scripts/build-viewer.mjs)');
+  window.__dims = car.dims; const bin = Uint8Array.from(atob(car.glb), c => c.charCodeAt(0));
+  return await new Promise((res, rej) => loader.parse(bin.buffer, '', res, rej));
+})().catch(e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent = 'Could not load the car: ' + e.message; throw e; });
+gltf.scene.traverse(o => { if (o.isMesh) { const m = mats[o.name] || mats[o.parent?.name] || mats.trim; o.material = m; if (!o.geometry.attributes.normal || o.geometry.attributes.normal.array.every(v => v === 0)) o.geometry.computeVertexNormals(); } });
+scene.add(gltf.scene);
+
+async function setWrap(file) {
+  if (!file) { mats.paint.map = null; mats.paint.color.set(0x1b1b20); mats.paint.needsUpdate = true; status.textContent = 'Plain paint (no wrap)'; return; }
+  status.textContent = 'Loading the wrap…';
+  const t = texCache[file] ??= await tl.loadAsync(file);
+  t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  mats.paint.map = t; mats.paint.color.set(0xffffff); mats.paint.needsUpdate = true;
+  status.textContent = 'Drag to orbit, scroll or pinch to zoom';
+}
+// framed on a 4.69 m car; scaled to this car's size (dims from build-viewer)
+const D = window.__dims || { xc: 0, zc: 0, len: 4.69, ht: 1.445 }, K = D.len / 4.69;
+const VIEWS = Object.fromEntries(Object.entries({ fl: [-4.6, 1.8, -4.8], fr: [4.6, 1.8, -4.8], rl: [-4.6, 1.8, 4.8], rr: [4.6, 1.8, 4.8], hood: [0, 2.9, -5.4], rear: [0, 2.3, 6.0], l: [-7, 0.9, 0], r: [7, 0.9, 0] })
+  .map(([k, [x, y, z]]) => [k, [D.xc + x * K, y * K, D.zc + z * K]]));
+controls.target.set(D.xc, D.ht * 0.42, D.zc); controls.maxDistance = 14 * K;
+floor.scale.set(K, K, 1); floor.position.x = D.xc; floor.position.z = D.zc;
+let anim = null;
+function goView(k) {
+  const to = new THREE.Vector3(...VIEWS[k]), from = camera.position.clone(), t0 = performance.now();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  anim = { from, to, t0, dur: reduce ? 1 : 700 };
+}
+const sel = document.getElementById('wrapSel');
+const wraps = window.WRAPS || [];
+for (const w of [...wraps, { file: '', label: 'No wrap' }]) sel.add(new Option(w.label, w.file));
+sel.addEventListener('change', e => setWrap(e.target.value));
+document.getElementById('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f); sel.add(new Option(f.name, url), 0); sel.value = url; setWrap(url); });
+document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goView(b.dataset.v); });
+const spin = document.getElementById('spin'); spin.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; spin.setAttribute('aria-pressed', controls.autoRotate); });
+controls.autoRotateSpeed = 1.2;
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const ks = Object.keys(VIEWS); const i = (ks.indexOf(window.__v ?? 'fl') + (e.key === 'ArrowRight' ? 1 : ks.length - 1)) % ks.length; window.__v = ks[i]; goView(ks[i]); } });
+
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%'; camera.aspect = w / h; camera.fov = w < h ? 45 : 30; camera.updateProjectionMatrix(); }
+const ro = new ResizeObserver(resize); ro.observe(stage); resize();
+camera.position.set(...VIEWS.fl);
+await setWrap(sel.value);
+renderer.setAnimationLoop(now => {
+  if (anim) { const t = Math.min(1, (now - anim.t0) / anim.dur), e = t * t * (3 - 2 * t); camera.position.lerpVectors(anim.from, anim.to, e); if (t >= 1) anim = null; }
+  controls.update(); renderer.render(scene, camera);
+});
+}
+</script>
+</body>
+</html>

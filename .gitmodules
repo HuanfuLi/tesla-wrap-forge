@@ -1,0 +1,3 @@
+[submodule "vendor/custom-wraps"]
+	path = vendor/custom-wraps
+	url = https://github.com/teslamotors/custom-wraps.git
