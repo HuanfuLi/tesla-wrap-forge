@@ -45,7 +45,8 @@ It isn't distributed through a plugin or skill marketplace, because the skill al
 
 ## What you need
 
-- Windows, macOS or Linux.
+- Windows, macOS or Linux. Tested end to end so far: Linux, Claude Code, AI Studio, Model 3 2017–2023. Windows and
+  macOS, the Gemini app, ChatGPT and the other cars have not had a full run with a real design yet; reports welcome.
 - Node.js 20 or newer and git. Nothing else: every script is Node.
 - **One agent:**
 

@@ -36,7 +36,8 @@ Paint Shop 车贴是一张 1024×1024 的 PNG，按车的 UV 模板排布，模�
 
 ## 需要什么
 
-- Windows、macOS 或 Linux。
+- Windows、macOS 或 Linux。目前完整跑通过的组合是 Linux + Claude Code + AI Studio + Model 3 2017–2023。Windows、macOS、
+  Gemini App、ChatGPT 和其他车型还没有用真实设计完整跑过，欢迎反馈。
 - Node.js 20 或更新版本，以及 git。不需要别的，所有脚本都是 Node。
 - **一个 agent**：
 
