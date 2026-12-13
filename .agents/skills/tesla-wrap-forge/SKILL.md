@@ -125,8 +125,10 @@ the model, and `check-output` fails a sheet that breaks the first two:
    recess, or over a badge, nor within about 7 cm of them (the grey ring in the zone map). The car's own badge
    and plate cover or split it. Put a rear title on the trunk lid (trunk view) or above the badge, clear of it.
 3. **Lights, wheels and black zone-map areas stay as in the clay sheet.** Art there is lost.
-   Size each side figure so the top of its head and anything above it (halo, ears, hat) sits a hand's width (15 cm or
-   more) below the window line: a head that touches the line puts its halo on the glass, and an edit can't move it later. On
+   Size each side figure so the top of its head and anything above it (halo, ears, hat) stays **lower than the door
+   handles**: a head that touches the window line puts its hair on the glass, and an edit can't move it later. Give
+   the model that visible anchor, not a distance: in test runs it ignored every limit written in centimetres, and
+   the door-handle anchor passed first time. On a car without visible handles, say "well below the window line". On
    the sides, leave out what sticks up above the head (a halo, tall ears or a hat stays on the hood portrait). The
    door height limits the figure's size: asking for a bigger figure must never drop this margin.
 4. Faces, eyes and text only on green, never across a panel gap (`references/design.md` §3).
