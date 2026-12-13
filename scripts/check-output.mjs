@@ -42,10 +42,12 @@ const glassD = new Float32Array(n).fill(1e9); {
   while (h < t) { const k = q[h++], x = k % W, d = glassD[k] + 1;
     for (const j of [x > 0 ? k - 1 : -1, x < W - 1 ? k + 1 : -1, k - W, k + W]) if (j >= 0 && j < n && glassD[j] > d) { glassD[j] = d; q[t++] = j; } }
 }
-// background = near-white pixels connected to the cell border (4-connected flood fill)
-const bgMask = (a, s, c, thr) => {
+// background = near-white pixels connected to the cell border (4-connected flood fill). `wall` blocks the fill: where
+// a view cuts through the car (the roof at the edge of the hood and trunk views), the car runs into the cell border,
+// and a white-painted strip there (a roof rail) must not let the fill leak into the white body.
+const bgMask = (a, s, c, thr, wall = null) => {
   const m = new Uint8Array(n), st = [];
-  const white = k => Math.min(a[k * s], a[k * s + 1], a[k * s + 2]) >= thr;
+  const white = k => !(wall && wall[k]) && Math.min(a[k * s], a[k * s + 1], a[k * s + 2]) >= thr;
   const push = (x, y) => { const k = y * W + x; if (!m[k] && white(k)) { m[k] = 1; st.push(k); } };
   const x0 = c.x, x1 = c.x + c.view.width - 1, y0 = c.y, y1 = c.y + c.view.height - 1;
   for (let x = x0; x <= x1; x++) { push(x, y0); push(x, y1); }
@@ -57,7 +59,10 @@ const bgMask = (a, s, c, thr) => {
 // mark: 1 art on glass, 2 detail on badge/plate ring, 3 redrawn light/wheel, 4 detail on background-only paint
 const mark = new Uint8Array(n), fails = [];
 for (const c of layout.cells) {
-  const bgC = bgMask(clay.data, 4, c, 235), bgI = bgMask(img, 3, c, 248), mpp = 2 * c.view.ortho / c.view.height, a2 = (mpp * 100) ** 2;
+  const bgC = bgMask(clay.data, 4, c, 235), cut = new Uint8Array(n);
+  for (let y = c.y; y < c.y + c.view.height; y++) for (let x = c.x; x < c.x + c.view.width; x++)
+    if ((x === c.x || y === c.y || x === c.x + c.view.width - 1 || y === c.y + c.view.height - 1) && !bgC[y * W + x]) cut[y * W + x] = 1;
+  const bgI = bgMask(img, 3, c, 248, cut), mpp = 2 * c.view.ortho / c.view.height, a2 = (mpp * 100) ** 2;
   let I = 0, U = 0, glass = 0, hw = 0, lw = 0, det = 0, detT = 0;
   for (let y = c.y; y < c.y + c.view.height; y++) for (let x = c.x; x < c.x + c.view.width; x++) {
     const k = y * W + x, a = !bgC[k], b = !bgI[k];

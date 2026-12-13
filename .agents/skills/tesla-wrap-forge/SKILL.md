@@ -125,13 +125,16 @@ the model, and `check-output` fails a sheet that breaks the first two:
    recess, or over a badge, nor within about 7 cm of them (the grey ring in the zone map). The car's own badge
    and plate cover or split it. Put a rear title on the trunk lid (trunk view) or above the badge, clear of it.
 3. **Lights, wheels and black zone-map areas stay as in the clay sheet.** Art there is lost.
-   Size each side figure so the top of its head and anything above it (halo, ears, hat) sits a hand's width below
-   the window line: a head that touches the line puts its halo on the glass, and an edit can't move it later. On
+   Size each side figure so the top of its head and anything above it (halo, ears, hat) sits a hand's width (15 cm or
+   more) below the window line: a head that touches the line puts its halo on the glass, and an edit can't move it later. On
    the sides, leave out what sticks up above the head (a halo, tall ears or a hat stays on the hood portrait). The
    door height limits the figure's size: asking for a bigger figure must never drop this margin.
 4. Faces, eyes and text only on green, never across a panel gap (`references/design.md` §3).
 5. **No plain bold sans-serif lettering** (黑体, Gothic, Arial Black, Impact): fill `{{LETTERING}}` with the
    official logo or a described display style. Check it on the sheet like spelling; plain heavy sans is a defect.
+6. **Name every word.** Give the exact text of the title and of each decal (two to four short ones), and say "no
+   other decals": asked for "a row of sponsor logos", the model invents names and misspells them. Titles sit on
+   flat paint above the wheel arches, with white space between the letters and the arch.
 
 Fill in `prompts/ortho6b.txt` (replace every `{{…}}`). Save it as `out/<car>/prompts/<name>.txt`. Rules:
 - Name every attachment by its file name and content. AI Studio attaches files in reverse order, so "image 1"
@@ -139,9 +142,9 @@ Fill in `prompts/ortho6b.txt` (replace every `{{…}}`). Save it as `out/<car>/p
 - Say which reference pose goes on which surface. Say "never mirror" and why.
 - Keep the numbered surface list and the "same physical car" rule: base colours and blocks continue unbroken
   wherever two views show the same surface.
-- Keep the template's standing rules 6 to 13 as they are. Rules 10 to 13 stop the defects every first sheet used to
+- Keep the template's standing rules 6 to 14 as they are. Rules 10 to 14 stop the defects every first sheet used to
   have: hood art spilling onto the fenders and the nose, bands that step at the bumper corners, grey bumpers, and
-  surfaces left in clay grey in the views that don't own them.
+  surfaces left in clay grey in the views that don't own them, and invented or misspelled decals.
 - Don't forbid motifs that cross from one surface onto another. The bake keeps a motif whole from the one view
   that drew it. Don't reserve blank areas for decals either; ask the model to draw the decals.
 
@@ -179,6 +182,9 @@ node scripts/check-output.mjs <car> ortho6b <sheet>     # <sheet> = out/<car>/in
 - **Art on glass** (red in the `.check.png` overlay) and **detail on or around a badge or the plate** (magenta)
   FAIL a view. Every FAIL is a real defect, never a false alarm to explain away: tell the user each one as the
   check printed it, and fix all of them in the edit request.
+- If a check result looks wrong (a view reported as moved while it plainly hasn't), look at the `.check.png`, tell
+  the user what you see, and go on by your own visual check. Don't patch the scripts during a wrap job: suggest
+  reporting it upstream instead.
 - Redrawn lights and wheels (blue) and detail on grey paint (yellow) are information only; look at them.
 - Look at the sheet yourself against the design checklist (`references/design.md` §9): faces and text on green,
   nothing straddling a gap, the hood upright, the trunk title readable from behind, no mirrored text.

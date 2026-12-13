@@ -14,9 +14,11 @@ const layout = layoutFor(layoutName, (await loadCar(carName)).car), W = layout.w
 const clay = readImage(`out/${carName}/layouts/${layoutName}.png`), raw = readImage(paintedPath), sc = raw.width / W;
 
 // foreground = not near-white connected to the image border (the cells are separated by white gaps)
-function fg(get, w, h, thr) {
+// `wall` blocks the fill where a view cuts through the car at its cell border (the roof in the hood and trunk views),
+// so a white-painted strip that runs into the cut edge doesn't let the fill leak into a white body.
+function fg(get, w, h, thr, wall = null) {
   const bg = new Uint8Array(w * h), st = [];
-  const push = k => { if (!bg[k] && get(k) >= thr) { bg[k] = 1; st.push(k); } };
+  const push = k => { if (!bg[k] && !(wall && wall[k]) && get(k) >= thr) { bg[k] = 1; st.push(k); } };
   for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
   for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
   while (st.length) { const k = st.pop(), x = k % w; if (x > 0) push(k - 1); if (x < w - 1) push(k + 1); if (k >= w) push(k - w); if (k < w * (h - 1)) push(k + w); }
@@ -29,7 +31,10 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const o = (Math.min(raw.height - 1, Math.round(y * sc)) * raw.width + Math.min(raw.width - 1, Math.round(x * sc))) * 4;
   P.set([raw.data[o], raw.data[o + 1], raw.data[o + 2]], (y * W + x) * 3);
 }
-const FP = fg(minC(P, 3), W, H, 248);
+const cut = new Uint8Array(W * H), clayMin = minC(clay.data, 4);
+for (const c of layout.cells) for (let y = c.y; y < c.y + c.view.height; y++) for (let x = c.x; x < c.x + c.view.width; x++)
+  if ((x === c.x || y === c.y || x === c.x + c.view.width - 1 || y === c.y + c.view.height - 1) && clayMin(y * W + x) < 235) cut[y * W + x] = 1;
+const FP = fg(minC(P, 3), W, H, 248, cut);
 const out = { width: W, height: H, data: new Uint8Array(W * H * 4).fill(255) };
 let worst = 1;
 for (const c of layout.cells) {

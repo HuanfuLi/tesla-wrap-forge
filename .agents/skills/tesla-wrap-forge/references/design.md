@@ -100,6 +100,8 @@ rule and still looked amateur:
   title in the series' own lettering style.
 - **Sponsor decals in tight, aligned stacks.** A vertical column on one hood corner, or one row along the rocker
   under the character: monochrome, equal heights, left-aligned. Never scattered one by one.
+  Name the exact text of each (two to four short ones) and say "no other decals": a row asked for loosely comes
+  back filled with invented, misspelled sponsor names.
 - **A themed motif instead of a pattern.** Clock gears for Steins;Gate, the dress for Destiny. Use one motif from
   the character's own world, kept inside the colour block.
 - **Lots of clean white.** The front bumper, the rear and the upper body stay mostly plain.

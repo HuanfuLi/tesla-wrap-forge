@@ -1,4 +1,4 @@
 Edit your last sheet. Keep {{WHAT STAYS: e.g. "the character drawings, the hood, the title logos and the sponsor decals"}} exactly as they are. Change only these:
 1. {{CHANGE 1: one view or one surface, said in terms of the car ("rear door and rear fender, both sides"), with what it should look like instead}}
 2. {{CHANGE 2 ...}}
-Output the same sheet: same 2:3 layout, every view pixel-aligned with the clay sheet, same white background. Everything not listed above stays unchanged. As before: nothing on glass or crossing the window line, no text or motif on or around the licence plate or a badge, and every surface painted the same in every view that shows it (nothing left clay grey).
+Output the same sheet: same 2:3 layout, every view pixel-aligned with the clay sheet, same white background. Everything not listed above stays unchanged. As before: nothing on glass or crossing the window line, no text or motif on or around the licence plate or a badge, no text other than the words named before, spelled exactly, and every surface painted the same in every view that shows it (nothing left clay grey).
