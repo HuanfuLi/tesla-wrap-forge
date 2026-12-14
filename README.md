@@ -5,6 +5,13 @@ Turn character art and a one-line brief into a **Tesla Paint Shop wrap** (the cu
 
 [中文说明](README.zh-CN.md)
 
+![A Model 3 turning, wrapped with an anime character design that runs across the doors and hood](docs/images/turntable.webp)
+
+**Watch the 2-minute demo: [YouTube](https://youtu.be/PD8IhxaD1EI) · [Bilibili (Chinese)](https://www.bilibili.com/video/BV1pTCQzrEPW/)**
+
+Made with this repo on a 2017–2023 Model 3, from three images of an original AI-generated character and a one-line
+request. The agent ran six generation rounds until every check passed.
+
 - **Your own subscriptions.** The image is generated in the web app you already pay for (Google AI Studio, the Gemini
   app or ChatGPT). No API keys.
 - **Your own agent.** Claude Code, Codex, Antigravity or OpenCode. You drop in images and say what you want; the
@@ -247,5 +254,6 @@ The design rules (what goes on which panel, keep-out zones, text) are in
   - the car meshes, which are downloaded and not part of this repo; don't redistribute them or anything that embeds
     them, such as a built viewer;
   - character art, which belongs to its owners. Keep wraps of others' characters for personal use unless you have a
-    licence.
+    licence;
+  - the demo render `docs/images/turntable.webp`, which shows Tesla's vehicle shape and our demo character.
 - Not affiliated with or endorsed by Tesla, Inc., Google, OpenAI or Anthropic.

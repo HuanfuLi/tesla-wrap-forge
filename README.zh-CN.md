@@ -4,6 +4,12 @@
 
 [English](README.md)
 
+![旋转展示的 Model 3，二次元车贴跨过车门和引擎盖](docs/images/turntable.webp)
+
+**两分钟演示视频：[哔哩哔哩](https://www.bilibili.com/video/BV1pTCQzrEPW/) · [YouTube（英文版）](https://youtu.be/PD8IhxaD1EI)**
+
+上图用本仓库在 2017–2023 款 Model 3 上做成：输入是三张原创角色（AI 生成）的图和一句话需求，agent 一共生成了六轮，直到全部检查通过。
+
 - **用你自己的订阅**：图片在你已经付费的网页应用里生成，即 Google AI Studio、Gemini App 或 ChatGPT。不需要 API key。
 - **用你自己的 agent**：支持 Claude Code、Codex、Antigravity、OpenCode。你只需要把图丢进去、说出需求，其余全由 agent 完成。
 - **所有有对应 3D 车模的特斯拉车型**，见[支持的车型](#支持的车型)。
@@ -190,5 +196,6 @@ node scripts/preview.mjs $CAR out/$CAR/wrap/MyWrap.png --base front_left_34 rear
 - **以下内容不在这个许可范围内**：
   - 特斯拉官方模板（`vendor/custom-wraps`，子模块，适用特斯拉的条款）；
   - 车模：由脚本下载，不属于本仓库。不要再分发车模，也不要分发内嵌了车模的东西，比如构建好的查看器；
-  - 角色美术：版权归原作者。没有授权的话，用别人的角色做的车贴只限个人使用。
+  - 角色美术：版权归原作者。没有授权的话，用别人的角色做的车贴只限个人使用；
+  - 演示渲染图 `docs/images/turntable.webp`：画面里有特斯拉的车身造型和我们的演示角色。
 - 本项目与 Tesla, Inc.、Google、OpenAI、Anthropic 没有任何关联，也未获得它们的认可。

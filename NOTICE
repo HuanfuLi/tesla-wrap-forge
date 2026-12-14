@@ -1,0 +1,3 @@
+The MIT license in LICENSE covers the code and documentation in this repository only. It does not cover
+vendor/custom-wraps (Tesla's templates, a git submodule), the car meshes fetched by scripts/fetch-meshes.mjs,
+the demo render docs/images/turntable.webp, or any character art you use as references.
